@@ -1,0 +1,56 @@
+# Antigravity usage for OpenChamber
+
+An OpenChamber usage provider that shows Antigravity's rate limits on the
+Usage page, in the header and in Work Status, next to the built-in providers.
+
+It reads the same numbers as `agy -p "/usage"` by running the installed
+Antigravity CLI in print mode and parsing its JSON answer. It does not use the
+Google OAuth token, read any credential store, or call a Google API itself:
+the CLI authenticates its own session, and this extension only parses its
+output.
+
+## Requirements
+
+- OpenChamber 2.8.0 or newer
+- The Antigravity CLI (`agy`) on `PATH`, signed in at least once
+
+## Install
+
+1. Clone this repository somewhere persistent.
+2. In OpenChamber open **Settings → Extensions**, add the cloned folder and
+   approve the local service (`exec agy`).
+3. Open **Settings → Usage** and select **Antigravity** in the provider list.
+
+The card reports four windows: `Gemini 1w`, `Gemini 5h`, `Claude and GPT 1w`
+and `Claude and GPT 5h`. The Usage page refreshes every three minutes while
+it is open, and the service stops after ten minutes without a call.
+
+## How it works
+
+`service/main.js` is a small loopback HTTP server with no dependencies. On
+each `usage.read` it runs:
+
+```sh
+agy -p "/usage" --output-format json --print-timeout 30s
+```
+
+and maps `command.data.groups[].buckets[]` to OpenChamber's usage window
+shape: `remaining_fraction` becomes `usedPercent`, `reset_time` becomes
+`resetAt`, and the `1970-01-01T00:00:00Z` sentinel becomes no reset. It never
+reads `~/.local/share/opencode/antigravity-accounts.json`, OpenCode's
+`auth.json`, or the CLI's own token files.
+
+Each refresh is a CLI invocation, not a model turn: `agy` handles `/usage`
+locally (`num_turns: 0`, no tokens), usually in about three seconds.
+
+## Development
+
+The service is plain JavaScript for the Node runtime OpenChamber provides.
+Run it on its own with:
+
+```sh
+OPENCHAMBER_SERVICE_PORT=4571 OPENCHAMBER_SERVICE_TOKEN=test node service/main.js
+```
+
+then POST a `usage.read` to `http://127.0.0.1:4571/quota` with
+`Authorization: Bearer test`.

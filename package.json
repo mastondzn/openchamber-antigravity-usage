@@ -1,0 +1,23 @@
+{
+  "name": "agy-usage",
+  "version": "1.0.0",
+  "type": "module",
+  "openchamber": {
+    "apiVersion": 1,
+    "engines": { "openchamber": ">=2.8.0" },
+    "contributes": {
+      "panel": {
+        "id": "agy-usage",
+        "name": "Antigravity",
+        "icon": "antigravity.svg"
+      },
+      "service": {
+        "entry": "service/main.js",
+        "runtime": "host",
+        "provides": ["quota"],
+        "permissions": { "exec": ["agy"] }
+      },
+      "quota": { "providers": [] }
+    }
+  }
+}
