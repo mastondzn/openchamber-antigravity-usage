@@ -1,6 +1,6 @@
 {
   "name": "agy-usage",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "scripts": {
     "test": "node --test"
@@ -13,6 +13,9 @@
         "id": "agy-usage",
         "name": "Antigravity",
         "icon": "antigravity.svg"
+      },
+      "providerLogos": {
+        "antigravity-acp": "antigravity.svg"
       },
       "service": {
         "entry": "service/main.js",
