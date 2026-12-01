@@ -9,6 +9,8 @@ Google OAuth token, read any credential store, or call a Google API itself:
 the CLI authenticates its own session, and this extension only parses its
 output.
 
+![Antigravity usage card](docs/screenshot.png)
+
 ## Requirements
 
 - OpenChamber 2.8.0 or newer
