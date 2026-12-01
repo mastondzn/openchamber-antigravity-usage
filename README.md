@@ -31,13 +31,19 @@ through `cmd.exe`.
 
 If OpenChamber runs in WSL, install the Linux `agy` there and use that.
 
-
 ## Install
 
-1. Clone this repository somewhere persistent.
-2. In OpenChamber open **Settings → Extensions**, add the cloned folder and
-   approve the local service (`exec agy`).
+1. In OpenChamber open **Settings → Extensions → Add extension** and enter:
+
+   ```text
+   https://github.com/mastondzn/openchamber-antigravity-usage.git
+   ```
+
+2. Approve the local service (`exec agy`).
 3. Open **Settings → Usage** and select **Antigravity** in the provider list.
+
+The Git install is copied into OpenChamber's data folder. When a new version
+is pushed, OpenChamber offers the update in **Settings → Extensions**.
 
 The card reports four windows: `Gemini 1w`, `Gemini 5h`, `Claude and GPT 1w`
 and `Claude and GPT 5h`. The Usage page refreshes every three minutes while
