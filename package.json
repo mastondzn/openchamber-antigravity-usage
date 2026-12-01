@@ -1,7 +1,10 @@
 {
   "name": "agy-usage",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
   "openchamber": {
     "apiVersion": 1,
     "engines": { "openchamber": ">=2.8.0" },

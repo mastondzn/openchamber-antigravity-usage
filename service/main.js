@@ -1,18 +1,24 @@
 // OpenChamber usage provider backed by `agy -p "/usage"`. No dependencies.
 import http from 'node:http';
-import { execFile } from 'node:child_process';
+import { exec, execFile } from 'node:child_process';
+import { needsShell, resolveAgy } from './resolve-agy.js';
 
 const PORT = Number(process.env.OPENCHAMBER_SERVICE_PORT);
 const TOKEN = process.env.OPENCHAMBER_SERVICE_TOKEN ?? '';
 const HOUR = 3600;
+const AGY = resolveAgy();
+const AGY_ARGS = ['-p', '/usage', '--output-format', 'json', '--print-timeout', '30s'];
+const AGY_OPTIONS = { timeout: 45_000, maxBuffer: 1024 * 1024, windowsHide: true };
 
 const runAgy = () => new Promise((resolve, reject) => {
-  execFile(
-    'agy',
-    ['-p', '/usage', '--output-format', 'json', '--print-timeout', '30s'],
-    { timeout: 45_000, maxBuffer: 1024 * 1024 },
-    (error, stdout) => (error ? reject(error) : resolve(stdout)),
-  );
+  const done = (error, stdout) => (error ? reject(error) : resolve(stdout));
+  if (needsShell(AGY)) {
+    // .cmd/.bat cannot be started by execFile; every argument here is fixed.
+    const command = [AGY, ...AGY_ARGS].map((part) => `"${part.replace(/"/g, '""')}"`).join(' ');
+    exec(command, AGY_OPTIONS, done);
+  } else {
+    execFile(AGY, AGY_ARGS, AGY_OPTIONS, done);
+  }
 });
 
 // The slash command answers a JSON envelope with `command.name: "usage"` and
@@ -42,6 +48,18 @@ const send = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 
+const failure = (error) => {
+  const missing = error?.code === 'ENOENT';
+  return {
+    ok: false,
+    configured: true,
+    usage: null,
+    error: (missing
+      ? 'Antigravity CLI (agy) was not found. Install it and make sure it is on PATH, or in the usual Antigravity install folder.'
+      : String(error?.message ?? error)).slice(0, 2000),
+  };
+};
+
 http.createServer(async (req, res) => {
   if (req.headers.authorization !== `Bearer ${TOKEN}`) return send(res, 401, { error: 'unauthorized' });
   if (req.method === 'GET' && req.url === '/health') return send(res, 200, { ok: true });
@@ -58,14 +76,6 @@ http.createServer(async (req, res) => {
       data: { ok: true, configured: true, planLabel: 'Antigravity', usage: { windows } },
     });
   } catch (error) {
-    send(res, 200, {
-      ok: true,
-      data: {
-        ok: false,
-        configured: true,
-        error: String(error?.message ?? error).slice(0, 2000),
-        usage: null,
-      },
-    });
+    send(res, 200, { ok: true, data: failure(error) });
   }
 }).listen(PORT, '127.0.0.1');

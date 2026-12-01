@@ -12,7 +12,25 @@ output.
 ## Requirements
 
 - OpenChamber 2.8.0 or newer
-- The Antigravity CLI (`agy`) on `PATH`, signed in at least once
+- The Antigravity CLI (`agy`, or `agy.exe` on Windows), signed in at least once
+
+The service finds the CLI in this order:
+
+- `AGY_BIN` when running the service yourself
+- `PATH`
+- the usual install folders:
+  - macOS/Linux: `~/.local/bin/agy`, `~/bin/agy`, `/opt/homebrew/bin/agy`,
+    `/usr/local/bin/agy`, `/opt/Antigravity/bin/agy`, `/usr/bin/agy`
+  - Windows: `%LOCALAPPDATA%\Programs\Antigravity\bin\agy.exe`,
+    `%USERPROFILE%\.local\bin\agy.exe`
+
+OpenChamber passes `PATH`, `HOME`/`USERPROFILE` and `LOCALAPPDATA` to the
+service, so the standard install works without extra configuration. On
+Windows the CLI is started hidden; an `agy.cmd`/`agy.bat` shim is supported
+through `cmd.exe`.
+
+If OpenChamber runs in WSL, install the Linux `agy` there and use that.
+
 
 ## Install
 
@@ -54,3 +72,9 @@ OPENCHAMBER_SERVICE_PORT=4571 OPENCHAMBER_SERVICE_TOKEN=test node service/main.j
 
 then POST a `usage.read` to `http://127.0.0.1:4571/quota` with
 `Authorization: Bearer test`.
+
+Run the resolver tests with:
+
+```sh
+npm test
+```
