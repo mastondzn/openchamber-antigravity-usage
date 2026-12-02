@@ -1,10 +1,10 @@
 # Antigravity usage for OpenChamber
 
-An OpenChamber usage provider that shows Antigravity's rate limits on the
+An OpenChamber usage provider that shows your Antigravity usage quota on the
 Usage page, in the header and in Work Status, next to the built-in providers.
 
-It reads the same numbers as `agy -p "/usage"` by running the installed
-Antigravity CLI in print mode and parsing its JSON answer. It does not use the
+It reads the same numbers as `agy usage` by running the installed
+Antigravity CLI and parsing its JSON output. It does not use the
 Google OAuth token, read any credential store, or call a Google API itself:
 the CLI authenticates its own session, and this extension only parses its
 output.
@@ -57,7 +57,7 @@ it is open, and the service stops after ten minutes without a call.
 each `usage.read` it runs:
 
 ```sh
-agy -p "/usage" --output-format json --print-timeout 30s
+agy usage --json
 ```
 
 and maps `command.data.groups[].buckets[]` to OpenChamber's usage window
@@ -66,8 +66,8 @@ shape: `remaining_fraction` becomes `usedPercent`, `reset_time` becomes
 reads `~/.local/share/opencode/antigravity-accounts.json`, OpenCode's
 `auth.json`, or the CLI's own token files.
 
-Each refresh is a CLI invocation, not a model turn: `agy` handles `/usage`
-locally (`num_turns: 0`, no tokens), usually in about three seconds.
+Each refresh is a CLI invocation, not a model turn: `agy usage` reports the
+quota locally (`num_turns: 0`, no tokens), usually in about three seconds.
 
 ## Development
 

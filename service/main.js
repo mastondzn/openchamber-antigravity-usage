@@ -1,4 +1,4 @@
-// OpenChamber usage provider backed by `agy -p "/usage"`. No dependencies.
+// OpenChamber usage provider backed by `agy usage`. No dependencies.
 import http from 'node:http';
 import { exec, execFile } from 'node:child_process';
 import { needsShell, resolveAgy } from './resolve-agy.js';
@@ -7,7 +7,7 @@ const PORT = Number(process.env.OPENCHAMBER_SERVICE_PORT);
 const TOKEN = process.env.OPENCHAMBER_SERVICE_TOKEN ?? '';
 const HOUR = 3600;
 const AGY = resolveAgy();
-const AGY_ARGS = ['-p', '/usage', '--output-format', 'json', '--print-timeout', '30s'];
+const AGY_ARGS = ['usage', '--json'];
 const AGY_OPTIONS = { timeout: 45_000, maxBuffer: 1024 * 1024, windowsHide: true };
 
 const runAgy = () => new Promise((resolve, reject) => {
@@ -21,11 +21,11 @@ const runAgy = () => new Promise((resolve, reject) => {
   }
 });
 
-// The slash command answers a JSON envelope with `command.name: "usage"` and
+// `agy usage --json` answers a JSON envelope with `command.name: "usage"` and
 // `command.data.groups[].buckets[]`; it is handled by the CLI, not a model turn.
 const parse = (stdout) => {
   const result = JSON.parse(stdout);
-  if (result?.command?.name !== 'usage') throw new Error('agy did not answer /usage');
+  if (result?.command?.name !== 'usage') throw new Error('agy did not answer `usage`');
   const windows = {};
   for (const group of result.command.data?.groups ?? []) {
     for (const bucket of group.buckets ?? []) {
